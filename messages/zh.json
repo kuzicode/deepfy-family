@@ -461,6 +461,8 @@
       }
     },
     "nav": {
+      "home": "总览",
+      "health": "健康",
       "insurance": "保险",
       "kitchen": "菜谱",
       "overview": "概览",

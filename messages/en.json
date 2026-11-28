@@ -461,6 +461,8 @@
       }
     },
     "nav": {
+      "home": "Home",
+      "health": "Health",
       "insurance": "Insurance",
       "kitchen": "Recipes",
       "overview": "Overview",
