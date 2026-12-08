@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { abnormalReadings, ageOn, bmi, lastCheckup, reminders, todayISO } from "@/core/analysis";
 import { attentionCount } from "@/core/health-template";
+import { isFoodGuide } from "@/core/kitchen-topics";
 import { avatarSrc, suggestAvatar } from "@/avatars";
 import { familyAvatars } from "@/server/member-avatars";
 import { Avatar } from "@/ui/Avatar";
@@ -62,11 +63,13 @@ function MemberGrid({ items, label }: { items: { id: string; node: React.ReactNo
 
 function FeaturedRecipes({ recipes, hasMembers, t }: { recipes: Recipe[]; hasMembers: boolean; t: T }) {
   if (!recipes.length) return hasMembers && cloudMode() ? <RecipeInvite prompt={t("home.collectRecipe")} t={t} /> : null;
+  const dishes = recipes.filter((recipe) => !isFoodGuide(recipe));
+  const featured = (dishes.length ? dishes : recipes).slice(0, 3);
   return (
     <section className="a-section a-kitchen">
       <SectionHead title={t("kitchen.title")} action={{ href: "/kitchen", label: t("home.allRecipes", { n: recipes.length }) }} />
       <div className="a-recipe-grid">
-        {recipes.slice(0, 3).map((recipe) => <RecipeCard key={recipe.slug} card={recipeCard(recipe)} heading="h3" />)}
+        {featured.map((recipe) => <RecipeCard key={recipe.slug} card={recipeCard(recipe)} heading="h3" />)}
       </div>
     </section>
   );
@@ -81,14 +84,24 @@ function RecipeInvite({ prompt, t }: { prompt: string; t: T }) {
   );
 }
 
+function HomeReminders({ members, today, t }: { members: MemberBundle[]; today: string; t: T }) {
+  const all = members.flatMap((m) => reminders(m, today)).sort((a, b) => a.due.localeCompare(b.due));
+  if (!all.length) return null;
+  const names = new Map(members.map((m) => [m.id, m.name]));
+  return (
+    <section className="a-section">
+      <SectionHead title={t("home.remindersTitle")} />
+      <ReminderRows items={all} names={names} />
+    </section>
+  );
+}
+
 export default async function Home() {
   const s = await (await getReader()).snapshot();
   const t = await getTranslations("app");
   const common = await getTranslations("common");
   const locale = await getLocale();
   const today = todayISO();
-  const names = new Map(s.members.map((m) => [m.id, m.name]));
-  const all = s.members.flatMap((m) => reminders(m, today)).sort((a, b) => a.due.localeCompare(b.due));
   const errors = s.issues.filter((i) => i.level === "error").length;
   const avatars = await familyAvatars(s.members);
   const suggested = cloudMode() ? suggestAvatar(avatars.values()) : undefined;
@@ -127,12 +140,7 @@ export default async function Home() {
         </details>
       )}
 
-      {all.length > 0 && (
-        <section className="a-section">
-          <SectionHead title={t("home.remindersTitle")} />
-          <ReminderRows items={all} names={names} />
-        </section>
-      )}
+      <HomeReminders members={s.members} today={today} t={t} />
       <FeaturedRecipes recipes={s.recipes} hasMembers={s.members.length > 0} t={t} />
       <footer className="a-foot">{common("disclaimer")}</footer>
     </>

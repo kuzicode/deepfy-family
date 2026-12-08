@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Plus, Trash2 } from "lucide-react";
 import { RECIPE_CATEGORIES, RECIPE_DIFFICULTIES, type Recipe } from "@/core/recipe";
@@ -32,12 +32,24 @@ function IngredientRows({ initial = [] }: { initial?: Ingredient[] }) {
   );
 }
 
-export function RecipeFields({ recipe }: { recipe?: Recipe }) {
+function TopicField({ topics, value }: { topics?: string[]; value?: string }) {
+  const t = useTranslations("app.kitchen");
+  const topicList = useId();
+  return (
+    <>
+      <label>{t("topic")}<input className="field" name="topic" list={topicList} defaultValue={value ?? ""} /></label>
+      <datalist id={topicList}>{topics?.map((topic) => <option key={topic} value={topic} />)}</datalist>
+    </>
+  );
+}
+
+export function RecipeFields({ recipe, topics, defaultTopic }: { recipe?: Recipe; topics?: string[]; defaultTopic?: string }) {
   const t = useTranslations("app.kitchen");
   return (
     <details className="a-kitchen-details" onInvalidCapture={(e) => { e.currentTarget.open = true; }}>
       <summary>{t("more")}</summary>
       <div className="a-kitchen-fields">
+        <TopicField topics={topics} value={recipe?.topic ?? defaultTopic} />
         <label>{t("category")}<select className="field" name="category" defaultValue={recipe?.category ?? ""}><option value="">{t("unspecified")}</option>
           {RECIPE_CATEGORIES.map((c) => <option value={c} key={c}>{recipeCategory(t, c)}</option>)}
         </select></label>

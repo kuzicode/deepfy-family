@@ -358,6 +358,28 @@
       }
     },
     "kitchen": {
+      "topic": "专题",
+      "untopiced": "日常菜谱",
+      "counted": "{name} ({n})",
+      "foodCount": "{n} 种食材",
+      "guide": {
+        "lookup": "食材速查",
+        "notes": "指南正文",
+        "save": "保存",
+        "reminders": "日常提醒",
+        "reminder": "提醒内容",
+        "addReminder": "添加提醒",
+        "editReminderTitle": "编辑提醒",
+        "editFoodTitle": "编辑食材",
+        "benefit": "益处",
+        "caution": "注意",
+        "editEntry": "编辑「{name}」",
+        "removeEntry": "删除「{name}」",
+        "removeConfirm": "删除「{name}」？",
+        "related": "相关菜式 ({n})",
+        "picked": "含「{name}」的菜式",
+        "clearPicked": "清除「{name}」筛选"
+      },
       "fit": {
         "title": "看看给谁吃合适",
         "noMembers": "添加家庭成员后，即可查看个人饮食适配。",

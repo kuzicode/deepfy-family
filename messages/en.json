@@ -358,6 +358,28 @@
       }
     },
     "kitchen": {
+      "topic": "Topic",
+      "untopiced": "Everyday recipes",
+      "counted": "{name} ({n})",
+      "foodCount": "{n, plural, one {# ingredient} other {# ingredients}}",
+      "guide": {
+        "lookup": "Ingredient lookup",
+        "notes": "Guide notes",
+        "save": "Save",
+        "reminders": "Daily reminders",
+        "reminder": "Reminder",
+        "addReminder": "Add reminder",
+        "editReminderTitle": "Edit reminder",
+        "editFoodTitle": "Edit ingredient",
+        "benefit": "Benefits",
+        "caution": "Caution",
+        "editEntry": "Edit “{name}”",
+        "removeEntry": "Delete “{name}”",
+        "removeConfirm": "Delete “{name}”?",
+        "related": "Related dishes ({n})",
+        "picked": "Dishes with “{name}”",
+        "clearPicked": "Clear “{name}” filter"
+      },
       "fit": {
         "title": "Who is this dish for?",
         "noMembers": "Add a family member to see how this dish fits their records.",

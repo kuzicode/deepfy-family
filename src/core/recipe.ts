@@ -27,7 +27,7 @@ export const RecipeIngredientSchema = z.looseObject({
   group: z.string().optional(),
 });
 
-export const RecipeFoodItemSchema = z.looseObject({
+const RecipeFoodItemSchema = z.looseObject({
   name: name(60),
   group: name(40).optional(),
   benefit: name(300).optional(),
