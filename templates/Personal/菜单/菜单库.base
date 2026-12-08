@@ -11,13 +11,19 @@ properties:
 views:
   - type: table
     name: 全部菜谱
-    order: [file.name, category, formula.总用时, rating]
+    order: [file.name, category, topic, formula.总用时, rating]
   - type: table
     name: 按分类分组
     groupBy:
       property: category
       direction: ASC
     order: [file.name, cuisine, difficulty]
+  - type: table
+    name: 按专题分组
+    groupBy:
+      property: topic
+      direction: ASC
+    order: [file.name, category, topic, formula.总用时, rating]
   - type: table
     name: 快手菜（≤30分钟）
     filters: 'formula.总用时 != null && formula.总用时 <= 30'

@@ -69,10 +69,18 @@ const dishes = {
       <path d="M102 77q21-8 44 0" />
     </>
   ),
+  book: (
+    <>
+      <path fill={clay} d="m93 58 72 3-1 65-68-2q-8 0-8-7l1-54q0-5 4-5z" />
+      <path fill={paper} d="m96 62 65 2-1 55-64-2z" />
+      <path fill={sage} d="m143 64 9 1-1 27-4-4-5 4z" />
+      <path d="m105 78 23 1m-23 12 29 1m-30 10 35 1M85 72l15 1m-15 11 15 1m-15 11 15 1" />
+    </>
+  ),
 };
 
 const artByCategory = {
-  炒菜: "wok", 炖菜: "pot", 蒸菜: "steamer", 汤羹: "bowl", 凉拌: "plate", 主食: "bowl", 早餐: "plate", 饮品: "cup",
+  炒菜: "wok", 炖菜: "pot", 蒸菜: "steamer", 汤羹: "bowl", 凉拌: "plate", 主食: "bowl", 早餐: "plate", 饮品: "cup", 饮食指南: "book",
 } as const;
 
 export function DishArt({ category }: Pick<Cover, "category">) {

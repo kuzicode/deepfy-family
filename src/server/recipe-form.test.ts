@@ -17,7 +17,7 @@ import { MAX_RECIPE_COVER_BYTES } from "@/core/recipe";
 import { kitchenDb } from "@/test/kitchen-db";
 import { newDek, sha256 } from "./crypto";
 import { PgRepository } from "./pg-repository";
-import { buildRecipeChange, parseRecipeForm } from "./recipe-form";
+import { buildRecipeChange, parseRecipeForm, RecipeFormError } from "./recipe-form";
 
 const today = "2026-01-02";
 const steps = "\nSimmer gently.\n";
@@ -77,6 +77,66 @@ it("解析食材 JSON 与逐行文本、数值与标签，同时拒绝损坏的�
   expect(change({ ...input, ingredients: JSON.stringify(ingredients) }).data.ingredients).toEqual(ingredients);
   expect(() => change({ ...input, ingredients: "[bad" })).toThrow("ingredients");
   expect(() => change({ ...input, rating: "6" })).toThrow("details");
+});
+
+it("表单写入食材速查时清洗可选字段，提醒支持 JSON 和逐行文本", () => {
+  const input = {
+    title: "豆类一览", body: steps, topic: " 家常豆类 ",
+    food_items: JSON.stringify([{ name: " 豆腐 ", group: "", caution: "  ", benefit: " 口感嫩 ", source: "手记" }]),
+  };
+  const doc = change({ ...input, reminders: " 提前备菜 \r\n \n 小火加热  " });
+  expect(doc.data).toEqual({
+    title: input.title, updated: today, topic: "家常豆类",
+    food_items: [{ name: "豆腐", benefit: "口感嫩", source: "手记" }], reminders: ["提前备菜", "小火加热"],
+  });
+  expect(change({ ...input, reminders: '[" 提前备菜 "]' }).data.reminders).toEqual(["提前备菜"]);
+});
+
+it.each(["[broken", "{}", "null", "[null]", "[{}]", JSON.stringify([{ name: "菜".repeat(61) }])])(
+  "food_items 拒绝损坏 JSON、非数组和无效条目 %#", (food_items) => {
+    expect(() => change({ title: "速查", body: steps, food_items })).toThrow(new RecipeFormError("foodItems"));
+  },
+);
+
+it.each(['[""]', "[42]", "[broken", "{}", JSON.stringify(Array(51).fill("提醒"))])(
+  "reminders 校验失败返回 details %#", (reminders) => {
+    expect(() => change({ title: "速查", body: steps, reminders })).toThrow(new RecipeFormError("details"));
+  },
+);
+
+it("省略速查字段时保留旧值，空白移除字段，空 JSON 数组保留显式空值", () => {
+  const values = { title: "豆类一览", body: steps, topic: "家常豆类", food_items: '[{"name":"豆腐"}]', reminders: "提前备菜" };
+  const prev = change(values);
+  const edit = { slug: prev.key, title: values.title, body: steps };
+  expect(change(edit, [prev]).data).toEqual(prev.data);
+  expect(change({ ...edit, topic: "", food_items: "[]", reminders: "[]" }, [prev]).data)
+    .toEqual({ title: values.title, updated: today, food_items: [], reminders: [] });
+  expect(change({ ...edit, food_items: " \t", reminders: " \n" }, [prev]).data)
+    .toEqual({ title: values.title, updated: today, topic: values.topic });
+});
+
+it.each(["", "最新步骤 [[手记]]。\r\n"])("只改食材速查时允许提交空正文并保留最新版字段 %#", (body) => {
+  const prev: RawHouseholdDoc = {
+    kind: "recipe", key: "食材手记", body,
+    data: { title: "最新菜名", cover: "assets/new.png", custom: { note: "手写" }, topic: "家常豆类" },
+  };
+  const edit = {
+    slug: prev.key, title: "旧菜名", body: "", keep_body: "1", keep_title: "1",
+    food_items: '[{"name":"豆腐"}]', reminders: "提前备菜",
+  };
+  expect(change(edit, [prev])).toEqual({
+    ...prev, op: "put_household", data: {
+      ...prev.data, updated: today, food_items: [{ name: "豆腐" }], reminders: ["提前备菜"],
+    },
+  });
+  expect(() => change({ ...edit, keep_body: "" }, [prev])).toThrow(new RecipeFormError("details"));
+});
+
+it("新建时 keep_body 不能绕过正文必填，普通编辑也要求正文", () => {
+  const prev = change({ title: "速查", body: steps });
+  const input = { title: "速查", body: "" };
+  expect(() => change({ ...input, keep_body: "1" })).toThrow(new RecipeFormError("body"));
+  expect(() => change({ ...input, slug: prev.key }, [prev])).toThrow(new RecipeFormError("body"));
 });
 
 it("共享布局与两个菜谱页面只走轻量读取入口", async () => {

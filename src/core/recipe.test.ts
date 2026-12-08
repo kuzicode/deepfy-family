@@ -40,6 +40,35 @@ it.each([
   expect(RecipeSchema.safeParse({ title: "家常菜", ...fields }).success).toBe(false);
 });
 
+it.each([
+  { topic: "菜".repeat(41) },
+  { food_items: [{ group: "豆类" }] },
+  { food_items: [{ name: "   " }] },
+  { food_items: [{ name: "菜".repeat(61) }] },
+  { food_items: [{ name: "豆腐", group: "豆".repeat(41) }] },
+  { food_items: [{ name: "豆腐", benefit: "豆".repeat(301) }] },
+  { food_items: [{ name: "豆腐", caution: "豆".repeat(401) }] },
+  { food_items: Array.from({ length: 201 }, () => ({ name: "豆腐" })) },
+  { reminders: [""] },
+  { reminders: ["记".repeat(301)] },
+  { reminders: Array.from({ length: 51 }, () => "提醒") },
+])("拒绝越界的专题与食材速查字段 %#", (fields) => {
+  expect(RecipeSchema.safeParse({ title: "豆类一览", ...fields }).success).toBe(false);
+});
+
+it("饮食指南会去除已知字段首尾空白并保留两层未知 YAML", () => {
+  const food = { name: "豆腐", group: "豆类", benefit: "口感嫩", caution: "小火加热", marker: { source: "手记" } };
+  expect(RecipeSchema.parse({
+    title: "豆类一览", category: "饮食指南", topic: " 家常豆类 ", custom: true,
+    food_items: [{ ...food, name: " 豆腐 ", group: " 豆类 ", benefit: " 口感嫩 ", caution: " 小火加热 " }],
+    reminders: [" 提前备菜 "],
+  })).toEqual({
+    title: "豆类一览", category: "饮食指南", topic: "家常豆类", custom: true,
+    food_items: [food], reminders: ["提前备菜"],
+  });
+  expect(RecipeSchema.parse({ title: "旧菜谱" })).toEqual({ title: "旧菜谱" });
+});
+
 it("读取文档时拒绝可执行的 frontmatter 格式", () => {
   expect(() => parseMd("---js\ntitle: 汤\n---\n")).toThrow("不支持 JavaScript frontmatter");
 });

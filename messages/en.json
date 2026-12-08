@@ -439,7 +439,8 @@
         "凉拌": "Cold dishes",
         "主食": "Staples",
         "早餐": "Breakfast",
-        "饮品": "Drinks"
+        "饮品": "Drinks",
+        "饮食指南": "Diet guides"
       },
       "difficulties": {
         "easy": "Easy",
@@ -451,6 +452,7 @@
         "body": "Enter the method, up to 200,000 characters.",
         "details": "Check the numbers and choices in the optional fields.",
         "ingredients": "Check the ingredient list. Each row needs a name.",
+        "foodItems": "Check the food guide items. Each item needs a name.",
         "missing": "This recipe is no longer available. Return to the recipe list.",
         "names": "There are too many recipes with this name. Choose another name.",
         "coverType": "Choose a readable JPEG, PNG or WebP image.",

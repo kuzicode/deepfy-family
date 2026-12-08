@@ -109,6 +109,7 @@ export const CONTRACT = `# Deepfy 健康档案 · Agent 数据说明
 
 ## 我家的菜谱（Kitchen）
 用 list_recipes 查找菜谱，get_recipe 读取食材、步骤和封面。首次录入只需菜名和正文，无需建成员档案。
+topic 是可选的专题名称，list_recipes 支持按专题名称精确筛选。饮食指南是一种菜谱分类，food_items 是结构化的食材速查条目，reminders 是提醒列表。
 修改时传 slug 和改动的字段，未传正文时原文不动；替换步骤时遗漏的原有双链保留在文末。未知 YAML 字段和已有封面也会保留。共享菜谱不得写入成员病史。
 用户点名要看某位成员的饮食适配时，用 get_diet_context 提供单个 member；指定菜谱时另传 slug。allergies_recorded 为 false 表示过敏史未填写。仅凭资料中未找到提醒无法判断食用安全。适配结果仅供参考，不能替代医生诊断。请勿把成员病史或个人适配结果保存到共享菜谱。
 上传漫画封面前先请用户确认图片，再调用 upload_recipe_image；用户可以在 Agent 接入页还原旧封面。
