@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-11-28
+last_updated: 2026-12-08
 status: active
 ---
 
@@ -18,12 +18,11 @@ status: active
 | 趋势图时间轴 | X 轴现在按类目等距，改成按真实时间比例 |
 | 登录后回到原页面 | 未登录入口登录后回到原目标页，现在回 App 首页 |
 
-## v0.23.0 已交付
+## 近期已交付（v0.23–v0.24）
 
-- 菜谱支持网页与 MCP 录入，以及 Obsidian 双向同步。在菜谱页选定成员后，可查看基于该成员健康档案的饮食适配提示。
-- Agent 接入页支持按栏目授权 Token，可选择全部栏目、仅健康或仅菜谱。MCP 附件上传支持通过 `upload_recipe_image` 保存菜谱封面。
-- `/insurance` 汇总各成员的保单，支持在线编辑与 Obsidian 同步。续保日期会进入日程和提醒，Agent 可通过 `get_insurance` 查询。
-- 首页并列展示成员健康卡、近期提醒和最近更新的三道菜，`/kitchen` 提供完整菜谱列表。
+- **v0.24.0（2026-12-08）**：`/kitchen` 升级为「专题栏 + 动态计数分类 + 高频标签」多层筛选，新增「饮食指南」分类与结构化食材速查面板（分组快筛、注意事项、相关菜式联动、逐条增删改）及 MCP / Obsidian `菜单库.base` 专题支持。
+- **v0.23.2（2026-11-29）**：App 顶栏重整为一级功能域导航（总览 / 健康 / 菜谱 / 保险）与健康域成员上下文条。
+- **v0.23.0（2026-11-28）**：菜谱支持网页与 MCP 录入、Obsidian 双向同步及按选定成员查看饮食适配；Agent 接入页支持按栏目授权 Token；`/insurance` 汇总成员保单与续保提醒；首页并列展示成员健康卡、近期提醒与精选菜谱。
 
 ## 进行中和计划
 
@@ -41,5 +40,5 @@ status: active
 
 ## 技术债基线
 
-- lint 6 个警告（2026-11-28）：`computeFlag`、`latestReadings`、`checkupPlan`、`addRecordTool`、`TrendChart` 的圈复杂度，以及 PgRepository 测试的函数长度。
-- knip 未用导出 1（`inviteHtml`）；jscpd 14 处小克隆，基本都是测试夹具（2026-11-09）。
+- lint 6 个警告（2026-12-08）：`computeFlag`、`latestReadings`、`checkupPlan`、`addRecordTool`、`TrendChart` 的圈复杂度，以及 PgRepository 测试的函数长度。
+- knip 未用导出 1（`inviteHtml`）；jscpd 20 处小克隆（0.67%），主要为测试夹具与表单片段（2026-12-08）。

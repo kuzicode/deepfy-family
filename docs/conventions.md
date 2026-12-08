@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-11-09
+last_updated: 2026-12-08
 status: active
 ---
 
@@ -45,7 +45,7 @@ status: active
 - 颜色、字体、圆角只用 `app/styles/tokens.css` 里的变量，不在组件里写新的色值（图表等需要具体色值的地方例外，与 token 保持一致）
 - 品牌色（薄荷 / `--brand`）只用于品牌、按钮、选中态；指标状态一律用状态色 + 文字标签（偏高 / 偏低 / 正常 / 未判定）
 - 样式按区域加前缀：官网 `s-` `belt-` `kc-`，App `a-`；共用组件的样式放 `base.css`
-- 文案全部走 `messages/*.json`，组件里不写死中文或英文；动态 key 通过 `src/ui/i18n.ts` 集中处理
+- 文案全部走 `messages/*.json`，组件里不写死中文或英文；动态 key 通过 `src/ui/i18n.ts` 集中处理；新增 ICU 占位符优先复用 `src/ui/site-belt.test.ts` 已登记的变量名（如 `{name}`、`{n}`），引入新变量名需同步补充测试样例
 - 动画必须在 `prefers-reduced-motion` 下关闭或静止
 
 ## TypeScript

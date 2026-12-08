@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-11-28
+last_updated: 2026-12-08
 status: active
 ---
 
@@ -22,6 +22,7 @@ status: active
 
 | ID | 状态 | 一句话 | 位置 |
 |---|---|---|---|
+| ISS-024 | resolved | 菜谱表单差异裁剪误删新建预填专题、历史空正文指南无法仅改元数据，以及新增未登记 ICU 占位符 `{label}` 导致全量文案测试失败 | issues.md |
 | ISS-023 | resolved | 附件孤儿 GC 仅扫成员 `attachment` 表，新增家庭级 `household_attachment` 表时会在 48 小时后误删菜谱封面密文 | issues.md |
 | ISS-022 | resolved | `gray-matter` 默认启用可执行 JavaScript frontmatter（`---js`），读取外部或导入 Markdown 时存在代码执行风险 | issues.md |
 | ISS-021 | resolved | 自托管版在 Docker 和局域网 HTTP 下的登录问题：可信来源取到容器内部地址；`__Secure-` cookie 被浏览器丢弃 | issues.md |
@@ -46,6 +47,14 @@ status: active
 | ISS-001 | resolved | 建档未校验即写盘、跨单位套用默认范围等 5 项 review 问题 | archive |
 
 ---
+
+## ISS-024 — 表单差异裁剪、空正文元数据修订与 ICU 占位符测试回归 [resolved]
+
+- **日期**：2026-12-08（实现菜谱专题与食材速查面板期间）
+- **现象**：1）新建菜谱预填 `defaultTopic` 时，若用户未手动改动输入框，提交后 `topic` 丢失；2）历史空正文饮食指南仅修改 `food_items` 或 `topic` 时，被前后端正文必填校验拦截；3）新增双语键值使用 `{label}` 占位符，定向 UI 单测通过但全量 `src/ui/site-belt.test.ts` 失败。
+- **根因**：1）`changedFields` 对新建表单也做了初始快照 diff，删掉了未改动的预填字段；2）`formSchema` 在检查 `slug && keep_body === "1"` 之前就要求 `body` 非空；3）`site-belt.test.ts` 用固定白名单 `args` 验证全站 ICU 占位符，定向测试未覆盖该文件。
+- **修复**：仅编辑已有菜谱时启用 `changedFields` 初始对比；`formSchema` 将正文非空校验下沉到 `.refine`，允许已有文档在 `keep_body === "1"` 时保留原正文（含空串）；4 条文案统一改用标准占位符 `{name}` 并补齐回归测试。
+- **经验**：改动 `messages/*.json` 必跑 `src/ui/site-belt.test.ts`；ICU 变量名优先复用既有标准键（已升级 → `docs/conventions.md`「前端与设计 token」）。
 
 ## ISS-023 — 附件孤儿 GC 只查成员表会误删家庭级附件 [resolved]
 
