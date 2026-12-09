@@ -13,7 +13,7 @@ const fmt = (d: Date | null) => (d ? d.toISOString().slice(0, 16).replace("T", "
 
 async function DomainForm({ id, domain }: { id: string; domain?: string }) {
   const t = await getTranslations("app.settings");
-  return <form action={setDomainsAction} aria-label={t("domainLabel")}>
+  return <form action={setDomainsAction} className="a-token-domains" aria-label={t("domainLabel")}>
     <input type="hidden" name="id" value={id} />
     {(["all", "kitchen", "health"] as const).filter((d) => d !== (domain ?? "all")).map((d) => (
       <button key={d} name="domain" value={d} className="btn btn-glass btn-sm">{t(`domains.${d}`)}</button>
@@ -36,23 +36,34 @@ export default async function AgentsPage() {
           {tokens.length > 0 && (
             <div className="a-panel a-rows" style={{ marginTop: 10 }}>
               {tokens.map((tk) => (
-                <div key={tk.id} className="a-row a-row-wrap">
-                  <span className="main">
-                    <span className="title">{tk.name} <span className={`a-scope${tk.scope === "read" ? "" : " w"}`}>{t(SCOPE_LABEL[asScope(tk.scope)])}</span>
-                      {tk.domains && <span className="a-scope">{t(`domains.${tk.domains[0]}`)}</span>}
-                    </span>
-                    <span className="detail mono" style={{ display: "block", fontSize: 11.5 }}>{t("created", { date: fmt(tk.createdAt)! })} · {t("lastUsed", { date: fmt(tk.lastUsedAt) ?? t("neverUsed") })}</span>
-                    {!tk.revealable && <span className="detail" style={{ display: "block", fontSize: 12 }}>{t("legacyToken")}</span>}
-                  </span>
-                  <DomainForm id={tk.id} domain={tk.domains?.[0]} />
-                  <TokenActions id={tk.id} revealable={tk.revealable} />
-                  {(["read", "write", "sync"] as const).filter((s) => s !== asScope(tk.scope)).map((s) => (
-                    <form key={s} action={setScopeAction}>
-                      <input type="hidden" name="id" value={tk.id} /><input type="hidden" name="scope" value={s} />
-                      <button className="btn btn-glass btn-sm">{t(MAKE_LABEL[s])}</button>
+                <div key={tk.id} className="a-token">
+                  <div className="a-token-head">
+                    <div className="a-token-meta">
+                      <div className="a-token-title">
+                        <span className="title">{tk.name}</span>
+                        <span className={`a-scope${tk.scope === "read" ? "" : " w"}`}>{t(SCOPE_LABEL[asScope(tk.scope)])}</span>
+                        {tk.domains && <span className="a-scope">{t(`domains.${tk.domains[0]}`)}</span>}
+                      </div>
+                      <span className="detail mono">{t("created", { date: fmt(tk.createdAt)! })} · {t("lastUsed", { date: fmt(tk.lastUsedAt) ?? t("neverUsed") })}</span>
+                      {!tk.revealable && <span className="detail">{t("legacyToken")}</span>}
+                    </div>
+                    <form action={revokeTokenAction} className="a-token-revoke">
+                      <input type="hidden" name="id" value={tk.id} />
+                      <button className="link-danger">{t("revoke")}</button>
                     </form>
-                  ))}
-                  <form action={revokeTokenAction}><input type="hidden" name="id" value={tk.id} /><button className="link-danger">{t("revoke")}</button></form>
+                  </div>
+                  <div className="a-token-actions">
+                    <TokenActions id={tk.id} revealable={tk.revealable} />
+                    <div className="a-token-group">
+                      {(["read", "write", "sync"] as const).filter((s) => s !== asScope(tk.scope)).map((s) => (
+                        <form key={s} action={setScopeAction}>
+                          <input type="hidden" name="id" value={tk.id} /><input type="hidden" name="scope" value={s} />
+                          <button className="btn btn-glass btn-sm">{t(MAKE_LABEL[s])}</button>
+                        </form>
+                      ))}
+                      <DomainForm id={tk.id} domain={tk.domains?.[0]} />
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>

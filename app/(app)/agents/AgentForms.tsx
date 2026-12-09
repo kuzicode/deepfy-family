@@ -9,9 +9,9 @@ import { mcpSnippets } from "@/mcp-snippets";
 function DomainSelect() {
   const t = useTranslations("app.settings");
   return (
-    <label>{t("domainLabel")} <select className="field" name="domain" defaultValue="all">
+    <select className="field a-token-select" name="domain" defaultValue="all" aria-label={t("domainLabel")}>
       {(["all", "kitchen", "health"] as const).map((d) => <option key={d} value={d}>{t(`domains.${d}`)}</option>)}
-    </select></label>
+    </select>
   );
 }
 
@@ -19,15 +19,15 @@ export function NewTokenForm() {
   const t = useTranslations("app.settings");
   const [state, action, pending] = useActionState(createTokenAction, {});
   return (
-    <form action={action} className="a-form">
+    <form action={action} className="a-form a-token-form">
       <input className="field" name="name" placeholder={t("tokenName")} maxLength={60} />
-      <button className="btn btn-primary" disabled={pending}>{t("createToken")}</button>
-      <select className="field" name="scope" defaultValue="write" aria-label={t("scopeLabel")}>
+      <select className="field a-token-select" name="scope" defaultValue="write" aria-label={t("scopeLabel")}>
         <option value="read">{t("scopeRead")}</option>
         <option value="write">{t("scopeWrite")}</option>
         <option value="sync">{t("scopeSync")}</option>
       </select>
       <DomainSelect />
+      <button className="btn btn-primary" disabled={pending}>{t("createToken")}</button>
       <p className="muted" style={{ margin: 0, flexBasis: "100%", fontSize: 13 }}>{t("scopeSyncHint")}</p>
       {state.token && <TokenSnippets token={state.token} />}
       {state.quota && <p className="a-form-err" style={{ flexBasis: "100%" }}>{t("tokenQuota", { limit: state.quota })}</p>}
