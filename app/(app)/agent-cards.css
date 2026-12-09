@@ -1,0 +1,16 @@
+.a-token { display: grid; gap: 12px; padding: 16px 20px; }
+.a-token + .a-token { border-top: 1px solid var(--line); }
+.a-token-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.a-token-meta { display: grid; gap: 4px; min-width: 0; }
+.a-token-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.a-token-title .title { color: var(--ink); font-size: 15px; font-weight: 500; }
+.a-token-title .a-scope { margin-left: 0; }
+.a-token-meta .detail { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.a-token-revoke { flex: none; padding-top: 2px; }
+.a-token-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.a-token-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-left: 10px; border-left: 1px solid var(--line-strong); }
+.a-token-domains { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.a-token-actions .a-row-full { margin-top: 4px; }
+
+@media (max-width: 900px) { .a-token-group { padding-left: 0; border-left: none; } }
+@media (max-width: 640px) { .a-token { padding: 14px 16px; } }

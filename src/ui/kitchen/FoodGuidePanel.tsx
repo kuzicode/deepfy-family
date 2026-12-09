@@ -9,14 +9,13 @@ import { foodSearchTerms, matchesFoodTerms } from "@/core/kitchen-topics";
 import type { Recipe, RecipeFoodItem } from "@/core/recipe";
 import type { RecipeError } from "@/server/recipe-form";
 import { recipeError } from "@/ui/i18n";
-import { DeleteRecipe } from "./DeleteRecipe";
 import { FoodItemDialog, ReminderDialog, saveGuideFields, type GuidePatch } from "./FoodGuideEditor";
-import { RecipeEditor } from "./RecipeEditor";
 import { foodItemMatches, type KitchenCard } from "./recipe-card";
 
 type PanelProps = {
-  guide: Recipe; dishes: KitchenCard[]; writable: boolean; topics: string[];
-  searchTerm?: string; pickedFood?: string; onPickFood?: (name: string) => void; detailMode?: boolean;
+  guide: Recipe; dishes: KitchenCard[]; writable: boolean;
+  searchTerm?: string; pickedFood?: string; onPickFood?: (name: string) => void;
+  detailMode?: boolean; disclaimer?: boolean;
 };
 type Entry = "food" | "reminder";
 type EntryActions = {
@@ -60,8 +59,8 @@ function useGuideEditing(guide: Recipe) {
   return { pending, editing, error, edit, close, save, remove };
 }
 
-function GuideHeader({ titleId, guide, topics, detailMode, actions }: {
-  titleId: string; guide: Recipe; topics: string[]; detailMode?: boolean; actions?: EntryActions;
+function GuideHeader({ titleId, guide, detailMode, actions }: {
+  titleId: string; guide: Recipe; detailMode?: boolean; actions?: EntryActions;
 }) {
   const t = useTranslations("app.kitchen");
   return (
@@ -70,13 +69,11 @@ function GuideHeader({ titleId, guide, topics, detailMode, actions }: {
         <h2 id={titleId}>{detailMode ? t("guide.lookup") : <Link href={`/kitchen/${encodeURIComponent(guide.slug)}`}>{guide.title}</Link>}</h2>
         <span className="a-guide-count">{t("foodCount", { n: guide.food_items?.length ?? 0 })}</span>
       </div>
-      {actions && <div className="a-guide-actions">
+      {actions && (
         <button className="btn btn-primary" type="button" disabled={actions.pending} onClick={() => actions.edit("food")}>
           <Plus size={16} />{t("addIngredient")}
         </button>
-        <RecipeEditor recipe={guide} topics={topics} />
-        <DeleteRecipe slug={guide.slug} title={guide.title} />
-      </div>}
+      )}
     </header>
   );
 }
@@ -106,8 +103,11 @@ function GuideReminders({ reminders, term, actions }: { reminders: string[]; ter
         </button>}
       </header>
       {visible.length > 0 && <ul>{visible.map(({ text, index }) => (
-        <li key={index}><span>{text}</span>
-          {actions && <EntryButtons kind="reminder" index={index} label={text} actions={actions} />}
+        <li key={index}>
+          <div className="a-guide-reminder-row">
+            <span>{text}</span>
+            {actions && <EntryButtons kind="reminder" index={index} label={text} actions={actions} />}
+          </div>
         </li>
       ))}</ul>}
     </section>
@@ -127,14 +127,14 @@ function RelatedDishes({ name, topic, count, pickedFood, onPickFood }: {
   return <Link className="a-food-related" href={`/kitchen?${query}food=${encodeURIComponent(name)}`}>{label}</Link>;
 }
 
-function FoodCard({ item, index, actions, related }: {
-  item: RecipeFoodItem; index: number; actions?: EntryActions; related: React.ReactNode;
+function FoodCard({ item, index, actions, related, showGroup }: {
+  item: RecipeFoodItem; index: number; actions?: EntryActions; related: React.ReactNode; showGroup: boolean;
 }) {
   const t = useTranslations("app.kitchen.guide");
   return (
     <article className="a-food-card">
       <header>
-        <div><h3>{item.name}</h3>{item.group && <span className="a-guide-count">{item.group}</span>}</div>
+        <div><h3>{item.name}</h3>{showGroup && item.group && <span className="a-food-group-tag">{item.group}</span>}</div>
         {actions && <EntryButtons kind="food" index={index} label={item.name} actions={actions} />}
       </header>
       {item.benefit && <p>{item.benefit}</p>}
@@ -184,7 +184,7 @@ function FoodGrid({ guide, dishes, searchTerm = "", pickedFood, onPickFood, acti
       {visible.length > 0 && <div className="a-food-grid">{visible.map(({ item, index }) => {
         const terms = foodSearchTerms(item.name);
         const count = dishes.filter((dish) => matchesFoodTerms(terms, dish.search)).length;
-        return <FoodCard key={index} item={item} index={index} actions={actions} related={
+        return <FoodCard key={index} item={item} index={index} actions={actions} showGroup={!selected} related={
           <RelatedDishes name={item.name} topic={guide.topic} count={count} pickedFood={pickedFood} onPickFood={onPickFood} />
         } />;
       })}</div>}
@@ -213,7 +213,7 @@ function EntryEditor({ guide, editor }: { guide: Recipe; editor: ReturnType<type
     save={(item) => save({ food_items: replaceEntry(items, item, index) })} />;
 }
 
-export function FoodGuidePanel({ guide, writable, topics, detailMode, searchTerm, ...foodGrid }: PanelProps) {
+export function FoodGuidePanel({ guide, writable, detailMode, disclaimer, searchTerm, ...foodGrid }: PanelProps) {
   const common = useTranslations("common");
   const t = useTranslations("app.kitchen");
   const titleId = useId();
@@ -222,12 +222,12 @@ export function FoodGuidePanel({ guide, writable, topics, detailMode, searchTerm
   const term = searchTerm?.trim().toLowerCase() ?? "";
   return (
     <section className="a-food-guide" aria-labelledby={titleId}>
-      <GuideHeader titleId={titleId} guide={guide} topics={topics} detailMode={detailMode} actions={actions} />
+      <GuideHeader titleId={titleId} guide={guide} detailMode={detailMode} actions={actions} />
       <GuideReminders reminders={guide.reminders ?? []} term={term} actions={actions} />
       <FoodGrid {...foodGrid} guide={guide} searchTerm={term} actions={actions} />
       {actions && !editor.editing && editor.error && <p className="a-form-err" role="alert">{recipeError(t, editor.error)}</p>}
       {writable && <EntryEditor guide={guide} editor={editor} />}
-      <footer className="a-guide-disclaimer">{common("disclaimer")}</footer>
+      {disclaimer && <footer className="a-guide-disclaimer">{common("disclaimer")}</footer>}
     </section>
   );
 }

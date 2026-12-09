@@ -160,7 +160,7 @@ function GalleryDishes({ matches, specificTopic, pickedFood, showEmpty, clearFoo
 }) {
   const t = useTranslations("app.kitchen");
   return (
-    <div id="kitchen-dishes" ref={dishesRef} style={{ scrollMarginBlockStart: "7rem" }}>
+    <div id="kitchen-dishes" className="a-kitchen-dishes" ref={dishesRef}>
       {pickedFood && <div className="a-food-picked">
         <button type="button" className="btn btn-glass" onClick={clearFood} aria-label={t("guide.clearPicked", { name: pickedFood })}>
           {t("guide.picked", { name: pickedFood })}<X size={16} aria-hidden="true" />
@@ -219,7 +219,8 @@ function useGalleryFilters({ topicNames, initialTopic = "", initialFood = "" }: 
 }
 
 export function KitchenGallery(props: GalleryProps) {
-  const { cards, guides, topicNames, writable, firstAction } = props;
+  const { cards, guides, writable, firstAction } = props;
+  const common = useTranslations("common");
   const topicCounts = extractTopics(cards);
   const { topic, pickedFood, filters, update, selectTopic, pickFood, reset, dishesRef } = useGalleryFilters(props, topicCounts.untopicedCount);
   if (!cards.length) return <EmptyGallery firstAction={firstAction} />;
@@ -233,11 +234,12 @@ export function KitchenGallery(props: GalleryProps) {
       <GalleryFilters cards={scopedCards} filters={filters} update={update} />
       <GalleryTags cards={scopedCards} topic={topic} activeTag={filters.tag} select={(tag) => update({ tag })} />
       {expanded.map((guide) => (
-        <FoodGuidePanel key={guide.slug} guide={guide} dishes={dishes} writable={writable} topics={topicNames}
+        <FoodGuidePanel key={guide.slug} guide={guide} dishes={dishes} writable={writable}
           searchTerm={term} pickedFood={pickedFood} onPickFood={pickFood} />
       ))}
       <GalleryDishes matches={matches} specificTopic={specificTopic} pickedFood={pickedFood} showEmpty={showEmpty}
         clearFood={() => pickFood("")} reset={reset} dishesRef={dishesRef} />
+      {expanded.length > 0 && <footer className="a-guide-disclaimer">{common("disclaimer")}</footer>}
     </>
   );
 }

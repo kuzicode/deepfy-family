@@ -74,10 +74,10 @@ export default async function RecipePage({ params, searchParams }: { params: Pro
     <>
       <div className="a-kitchen-toolbar">
         <Link className="a-back" href="/kitchen"><ArrowLeft size={15} />{t("title")}</Link>
-        {writable && !guide && <div><RecipeEditor recipe={r} /><DeleteRecipe slug={r.slug} title={r.title} /></div>}
+        {writable && <div><RecipeEditor recipe={r} topics={topicNames} /><DeleteRecipe slug={r.slug} title={r.title} /></div>}
       </div>
       <RecipeHeader recipe={r} />
-      {guide && <FoodGuidePanel guide={r} dishes={dishes} writable={writable} topics={topicNames} detailMode />}
+      {guide && <FoodGuidePanel guide={r} dishes={dishes} writable={writable} detailMode disclaimer={!assessment} />}
       <RecipeSections recipe={r} guide={guide} />
       <HealthFitPanel slug={r.slug} members={members} selected={selected?.id} assessment={assessment} />
     </>

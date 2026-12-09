@@ -8,6 +8,7 @@ import Home from "../../../app/(app)/page";
 import KitchenPage from "../../../app/(app)/kitchen/page";
 import RecipePage from "../../../app/(app)/kitchen/[slug]/page";
 import type { Recipe } from "@/core/recipe";
+import type { MemberBundle } from "@/core/schema";
 import { parseRecipeForm } from "@/server/recipe-form";
 import { saveGuideFields } from "./FoodGuideEditor";
 import { FoodGuidePanel } from "./FoodGuidePanel";
@@ -15,8 +16,9 @@ import { KitchenGallery } from "./KitchenGallery";
 import { RecipeEditor } from "./RecipeEditor";
 import { recipeCard } from "./recipe-card";
 
-const { reader, saveRecipe, push, query, controls, testState } = vi.hoisted(() => ({
+const { reader, cloudMode, saveRecipe, push, query, controls, testState } = vi.hoisted(() => ({
   reader: { listRecipes: vi.fn(), listMemberStubs: vi.fn(), getRecipe: vi.fn(), snapshot: vi.fn(), getMember: vi.fn() },
+  cloudMode: vi.fn(),
   saveRecipe: vi.fn(),
   push: vi.fn(),
   query: vi.fn(),
@@ -25,7 +27,7 @@ const { reader, saveRecipe, push, query, controls, testState } = vi.hoisted(() =
 }));
 
 vi.mock("@/ui/repo", () => ({ getReader: () => reader }));
-vi.mock("@/db/client", () => ({ cloudMode: () => false }));
+vi.mock("@/db/client", () => ({ cloudMode }));
 vi.mock("@/server/member-avatars", () => ({ familyAvatars: () => new Map() }));
 vi.mock("../../../app/(app)/actions", () => ({ createMemberAction: vi.fn(), reorderMembersAction: vi.fn() }));
 vi.mock("../../../app/(app)/kitchen/actions", () => ({ saveRecipeAction: saveRecipe, deleteRecipeAction: vi.fn() }));
@@ -89,14 +91,17 @@ function control(type: string, property: string, value: string) {
   return found!.props;
 }
 
-function renderRecipe(recipe: Recipe) {
+function renderRecipe(recipe: Recipe, forMember?: string) {
   reader.getRecipe.mockResolvedValue(recipe);
-  return RecipePage({ params: Promise.resolve({ slug: recipe.slug }), searchParams: Promise.resolve({}) }).then((page) => render(page));
+  return RecipePage({
+    params: Promise.resolve({ slug: recipe.slug }), searchParams: Promise.resolve({ for: forMember }),
+  }).then((page) => render(page));
 }
 
 beforeEach(() => {
   vi.resetAllMocks();
   testState.openNextDialog = false;
+  cloudMode.mockReturnValue(false);
   query.mockReturnValue(null);
   reader.listMemberStubs.mockResolvedValue([]);
   reader.listRecipes.mockResolvedValue([guide, dish, everyday]);
@@ -150,9 +155,43 @@ it("专题只有指南时不显示菜谱筛选无结果", () => {
   expect(html).not.toContain(zh.app.kitchen.noMatches);
 });
 
+it("列表展开两份指南时只在画廊末尾显示一次免责声明", async () => {
+  const otherGuide = { ...guide, slug: "winter-guide", title: "冬日食材手记" };
+  reader.listRecipes.mockResolvedValue([guide, otherGuide, dish]);
+  const html = render(await KitchenPage({ searchParams: Promise.resolve({ topic }) }));
+  expect(html.match(/class="a-food-guide"/g)).toHaveLength(2);
+  expect(html.split(zh.common.disclaimer)).toHaveLength(2);
+  expect(html.endsWith(`<footer class="a-guide-disclaimer">${zh.common.disclaimer}</footer>`)).toBe(true);
+});
+
+it.each([true, false])("指南列表和详情操作符合 writable=%s", async (writable) => {
+  cloudMode.mockReturnValue(writable);
+  const list = render(await KitchenPage({ searchParams: Promise.resolve({ topic }) }));
+  const detail = await renderRecipe(guide);
+  const [toolbar, content] = detail.split('<header class="a-recipe-hero"');
+  expect(list).toContain('class="a-guide-heading"');
+  expect(toolbar).toContain('class="a-kitchen-toolbar"');
+  expect(list.includes(`</svg>${zh.app.kitchen.addIngredient}</button>`)).toBe(writable);
+  for (const label of [zh.app.kitchen.edit, zh.app.kitchen.delete]) {
+    const trigger = `</svg>${label}</button>`;
+    expect(list).not.toContain(trigger);
+    expect(toolbar.includes(trigger)).toBe(writable);
+    expect(content).not.toContain(trigger);
+  }
+});
+
+it("提醒文字和编辑按钮在列表项的内层容器，全部分组时卡片显示分组标签", async () => {
+  cloudMode.mockReturnValue(true);
+  const html = await renderRecipe(guide);
+  expect(html).toMatch(/<li><div class="a-guide-reminder-row"><span>提前浸泡<\/span><div class="a-guide-entry-actions">/);
+  expect(html).toMatch(/class="a-food-groups"[^>]*><button[^>]*aria-pressed="true">全部 \(2\)/);
+  expect(html).toContain('<span class="a-food-group-tag">豆类</span>');
+  expect(html).toContain('<span class="a-food-group-tag">瓜类</span>');
+});
+
 it("食材和提醒可按检索词筛选，英文文案与详情链接正常渲染", () => {
   const panel = (searchTerm?: string) => React.createElement(FoodGuidePanel, {
-    guide, dishes: [recipeCard(dish)], writable: false, topics: [topic], searchTerm, detailMode: true,
+    guide, dishes: [recipeCard(dish)], writable: false, searchTerm, detailMode: true, disclaimer: true,
   });
   const html = render(panel("gElAtInIzE"), "en");
   expect(html).toContain("Caution");
@@ -243,8 +282,20 @@ it("指南页才查菜谱列表，保留指南正文并展示免责声明", asyn
   expect(html).toContain('class="a-food-caution"');
   expect(html).toContain("相关菜式 (1)");
   expect(html).toContain(guide.body);
-  expect(html).toContain(zh.common.disclaimer);
+  expect(html.split(zh.common.disclaimer)).toHaveLength(2);
   expect(html.indexOf("a-food-guide")).toBeLessThan(html.indexOf("a-recipe-sections"));
+});
+
+it("指南详情有成员饮食评估时也只显示一次免责声明", async () => {
+  const member: MemberBundle = {
+    id: "sample", name: "示例成员", role: "member", records: [], notes: new Map(), logs: [],
+  };
+  reader.listMemberStubs.mockResolvedValue([member]);
+  reader.getMember.mockResolvedValue({ member, catalog: new Map() });
+  const html = await renderRecipe(guide, member.id);
+  expect(html).toContain('class="a-food-guide"');
+  expect(html).toContain('class="a-fit-columns"');
+  expect(html.split(zh.common.disclaimer)).toHaveLength(2);
 });
 
 it("无专题且正文为空的指南可直达相关菜式", async () => {

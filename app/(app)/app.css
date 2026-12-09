@@ -1,4 +1,6 @@
 /* ================= App（app.deepfy.si）：清爽、细线、编辑感排版 ================= */
+@import "./agent-cards.css";
+
 .a-root { min-height: 100vh; display: flex; flex-direction: column; }
 
 /* ---------- 顶部玻璃导航 ---------- */
@@ -325,23 +327,6 @@ a.a-row:hover { background: var(--surface-2); }
 .a-scope.w { background: var(--mint-wash); color: var(--brand); }
 .a-token-form .field { flex: 1 1 200px; }
 .a-token-form .a-token-select { flex: 0 1 auto; min-width: 112px; }
-.a-token { display: grid; gap: 12px; padding: 16px 20px; }
-.a-token + .a-token { border-top: 1px solid var(--line); }
-.a-token-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.a-token-meta { display: grid; gap: 4px; min-width: 0; }
-.a-token-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.a-token-title .title { color: var(--ink); font-size: 15px; font-weight: 500; }
-.a-token-title .a-scope { margin-left: 0; }
-.a-token-meta .detail { color: var(--muted); font-size: 12px; line-height: 1.5; }
-.a-token-revoke { flex: none; padding-top: 2px; }
-.a-token-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.a-token-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-left: 10px; border-left: 1px solid var(--line-strong); }
-.a-token-domains { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.a-token-actions .a-row-full { margin-top: 4px; }
-@media (max-width: 640px) {
-  .a-token { padding: 14px 16px; }
-  .a-token-group { padding-left: 0; border-left: none; }
-}
 .a-check { flex-basis: 100%; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--body); cursor: pointer; }
 .a-check input { width: 16px; height: 16px; accent-color: var(--brand); }
 

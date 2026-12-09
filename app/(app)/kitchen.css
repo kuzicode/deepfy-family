@@ -8,22 +8,25 @@
 .a-kitchen-topics, .a-kitchen-tags, .a-food-groups { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .a-kitchen-tags { margin-bottom: 20px; }
 :is(.a-kitchen-topics, .a-kitchen-filters, .a-kitchen-tags, .a-food-groups) button, .a-food-related {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px;
-  padding: 6px 12px; border-radius: var(--r-pill); cursor: pointer; font: inherit; font-size: 13px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px;
+  padding: 4px 12px; border-radius: var(--r-pill); cursor: pointer; font: inherit; font-size: 13px;
   background: transparent; color: var(--body); border: 1px solid transparent;
 }
-:is(.a-kitchen-topics, .a-kitchen-tags, .a-food-groups) button, .a-food-related { border-color: var(--line-strong); }
-.a-kitchen-topics button { background: var(--kitchen-paper); font-weight: 600; }
+.a-kitchen-topics button { border: 0; border-bottom: 2px solid transparent; border-radius: var(--r-sm) var(--r-sm) 0 0; font-size: 14px; font-weight: 600; }
+.a-kitchen-categories button, .a-food-related { border-color: var(--line-strong); }
+:is(.a-kitchen-tags, .a-food-groups) button { min-height: 32px; padding-inline: 9px; border: 0; background: var(--surface-2); font-size: 12px; }
 :is(.a-kitchen-topics, .a-kitchen-filters, .a-kitchen-tags, .a-food-groups) button:hover, .a-food-related:hover { background: var(--glass-strong); }
-:is(.a-kitchen-topics, .a-kitchen-filters, .a-kitchen-tags, .a-food-groups) button[aria-pressed="true"], .a-food-related[aria-pressed="true"] {
+:is(.a-kitchen-filters, .a-kitchen-tags, .a-food-groups) button[aria-pressed="true"], .a-food-related[aria-pressed="true"] {
   background: var(--brand); color: var(--surface);
 }
+.a-kitchen-topics button[aria-pressed="true"] { background: var(--mint-wash); border-bottom-color: var(--brand); color: var(--brand); }
 .a-kitchen-tools { gap: 8px; max-width: 100%; }
 .a-kitchen-tools button, .a-kitchen-search { border: 1px solid var(--line-strong); background: var(--glass-strong); }
 .a-kitchen-search { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px; border-radius: var(--r-pill); color: var(--brand); }
 .a-kitchen-search input { min-width: 0; width: 21ch; font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--ink); }
 .a-kitchen-search:focus-within { outline: 2px solid var(--brand); }
 .a-kitchen-search input:focus { outline: none; }
+.a-kitchen-dishes { scroll-margin-block-start: 7rem; }
 .a-recipe-grid { display: grid; grid-template-columns: repeat(3, minmax(270px, 1fr)); gap: clamp(16px, 2vw, 26px); }
 .a-recipe-card, .a-recipe-hero, .a-kitchen-panel, .a-kitchen-empty { border: 1px solid var(--kitchen-ink-line); border-radius: var(--r-lg); background: var(--kitchen-paper); box-shadow: var(--shadow); }
 .a-recipe-card { display: block; min-width: 0; overflow: hidden; transition: box-shadow .2s var(--ease), border-color .2s; }
@@ -99,7 +102,7 @@
   display: grid; gap: 16px; margin-block: 20px; padding: clamp(14px, 3vw, 28px);
   border: 1px solid var(--kitchen-ink-line); border-radius: var(--r-lg); background: var(--kitchen-paper); box-shadow: var(--shadow);
 }
-.a-guide-heading, .a-guide-heading-title, .a-guide-actions, .a-guide-reminders > header {
+.a-guide-heading, .a-guide-heading-title, .a-guide-reminders > header {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px;
 }
 .a-guide-heading, .a-guide-reminders > header { justify-content: space-between; }
@@ -111,9 +114,10 @@
 .a-guide-reminders h3, .a-food-card :is(h3, p) { margin: 0; }
 .a-guide-reminders ul { padding-inline-start: 20px; margin: 8px 0 0; }
 .a-guide-reminders li { padding-block: 4px; }
-.a-guide-reminders li:has(.a-guide-entry-actions) { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.a-guide-reminder-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .a-guide-entry-actions { display: flex; flex: none; gap: 2px; }
 .a-guide-entry-actions .a-icon-btn, .a-kitchen-dialog .a-icon-btn { width: 42px; height: 42px; align-items: center; justify-content: center; }
+.a-guide-entry-actions .a-icon-btn { width: 32px; height: 32px; }
 :is(.a-food-guide, .a-food-picked, .a-kitchen-dialog, .a-kitchen-empty) .btn, .a-kitchen-details summary { min-height: 42px; }
 .a-kitchen-details summary { align-content: center; }
 .a-food-groups { margin: 0; }
@@ -124,10 +128,10 @@
 }
 .a-food-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; width: 100%; }
 .a-food-card h3 { color: var(--ink); font: 600 18px/1.3 var(--serif); }
-.a-food-card .a-guide-count { margin-top: 4px; }
+.a-food-group-tag { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: var(--r-sm); background: var(--bg); color: var(--body); font-size: 12px; }
 .a-food-card p, .a-guide-reminders li { white-space: pre-wrap; }
 .a-food-caution {
-  width: 100%; padding: 9px 12px; border-inline-start: 3px solid var(--warn); border-radius: var(--r-sm);
+  display: grid; gap: 4px; width: 100%; padding: 9px 12px; border-inline-start: 3px solid var(--warn); border-radius: var(--r-sm);
   background: var(--warn-soft); color: var(--body); font-size: 14px;
 }
 .a-food-caution strong { display: flex; align-items: center; gap: 6px; color: var(--ink); }
@@ -135,6 +139,13 @@
 .a-food-related { margin-top: auto; color: var(--brand); }
 .a-food-picked { margin-bottom: 14px; }
 .a-guide-disclaimer { padding-top: 12px; border-top: 1px solid var(--kitchen-ink-line); color: var(--code); font-size: 13px; }
+.a-kitchen-dishes + .a-guide-disclaimer { margin-top: 20px; }
+@media (pointer: coarse) {
+  :is(.a-kitchen-topics, .a-kitchen-filters, .a-kitchen-tags, .a-food-groups) button, .a-food-related, .a-kitchen-toolbar .btn {
+    min-height: 42px; min-width: 42px;
+  }
+  .a-guide-entry-actions .a-icon-btn { width: 42px; height: 42px; }
+}
 @media (max-width: 930px) {
   .a-recipe-grid { grid-template-columns: repeat(2, minmax(270px, 1fr)); }
   .a-food-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
